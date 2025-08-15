@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>カテゴリ管理</title>
+</head>
+<body>
+<h2>カテゴリ管理</h2>
+<form th:action="@{/categories/add}" method="post">
+  <input type="text" name="name" placeholder="カテゴリ名">
+  <button type="submit">追加</button>
+</form>
+<table>
+  <tr><th>名前</th><th>操作</th></tr>
+  <tr th:each="cat : ${categories}">
+    <td th:text="${cat.name}"></td>
+    <td>
+      <form th:action="@{/categories/delete}" method="post">
+        <input type="hidden" name="id" th:value="${cat.id}">
+        <button type="submit">削除</button>
+      </form>
+      <!-- 編集機能も必要ならここに編集ボタン -->
+    </td>
+  </tr>
+</table>
+</body>
+</html>

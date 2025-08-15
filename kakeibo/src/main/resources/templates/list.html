@@ -1,0 +1,144 @@
+<head>
+    <meta charset="UTF-8">
+    <title>家計簿一覧</title>
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: #f7f7fb;
+        }
+        .container {
+            margin-top: 40px;
+        }
+        .card {
+            border-radius: 18px;
+            box-shadow: 0 4px 24px rgba(120, 120, 200, 0.11);
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background: #ede7ff;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .summary-card {
+            background: linear-gradient(90deg, #a78bfa 0%, #f0abfc 100%);
+            color: #fff;
+            border: none;
+            box-shadow: 0 4px 18px rgba(120, 120, 200, 0.12);
+        }
+        .summary-amount {
+            font-size: 2.3em;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        .category-label {
+            font-size: 1.05em;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+  <div class="container">
+  <div class="row mb-4">
+  <div class="col-md-8">
+  
+    <!-- キーワード検索 -->
+    <form class="d-flex" method="get" action="/" role="search">
+      <input class="form-control me-2" type="search" name="keyword" placeholder="メモ検索..." th:value="${keywordValue}">
+      <button class="btn btn-outline-secondary" type="submit">検索</button>
+    </form>
+  </div>
+  <div class="col-md-4">
+  
+    <!-- カテゴリフィルター -->
+    <form method="get" action="/">
+      <select class="form-select" name="category" onchange="this.form.submit()">
+        <option value="">全カテゴリ</option>
+        <option th:each="cat : ${categoryNames}" th:value="${cat}" th:text="${cat}">食費</option>
+      </select>
+    </form>
+  </div>
+</div>
+  
+    <!-- 合計金額 -->
+    <div class="card summary-card mb-4">
+      <div class="card-body text-center">
+        <div class="mb-1">今月の合計金額</div>
+        <div class="summary-amount" th:text="${totalAmount} + ' 円'">2,350 円</div>
+      </div>
+    </div>
+
+    <!-- カテゴリー別円グラフ -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <canvas id="categoryPieChart" height="80"></canvas>
+      </div>
+    </div>
+
+    <!-- 家計簿カード一覧 -->
+    <div class="row">
+      <div class="col-md-6 col-lg-4 mb-4" th:each="kakeibo : ${kakeibos}">
+        <div class="card h-100">
+          <div class="card-header">
+            <span th:text="${kakeibo.date}">2025-07-24</span>
+            <span class="badge bg-primary ms-2" th:text="${kakeibo.category}">食費</span>
+          </div>
+          <div class="card-body">
+            <div class="mb-2">
+              <span class="fw-bold">金額：</span>
+              <span class="text-success fs-4" th:text="${kakeibo.amount} + ' 円'">2,000 円</span>
+            </div>
+            <div>
+              <span class="fw-bold">メモ：</span>
+              <span th:text="${kakeibo.memo}">コンビニ（セブンで買った）</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 新規登録ボタン -->
+    <div class="text-end mt-4">
+      <a href="/form" class="btn btn-outline-primary btn-lg">新規登録</a>
+    </div>
+  </div>
+
+  <!-- Chart.jsでグラフ描画するJS（データはサーバーで動的生成してください）-->
+  <script th:inline="javascript">
+    /*<![CDATA[*/
+    // Thymeleafでサーバーからグラフ用データを渡す例
+    // categories: ["食費", "交通費"]
+    // amounts: [2000, 350]
+    const categories = /*[[${categoryNames}]]*/ ["食費", "交通費"];
+    const amounts = /*[[${categoryAmounts}]]*/ [2000, 350];
+
+    const ctx = document.getElementById('categoryPieChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: categories,
+        datasets: [{
+          data: amounts,
+          backgroundColor: [
+            "#a78bfa", "#f0abfc", "#7dd3fc", "#fef08a", "#fdba74", "#f87171"
+          ]
+        }]
+      },
+      options: {
+        plugins: {
+          legend: {
+            position: 'bottom'
+          },
+          title: {
+            display: true,
+            text: 'カテゴリー別 支出割合'
+          }
+        }
+      }
+    });
+    /*]]>*/
+  </script>
+</body>
+
